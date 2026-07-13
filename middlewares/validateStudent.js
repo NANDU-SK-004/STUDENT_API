@@ -1,0 +1,17 @@
+const validateStudent = (req, res, next) => {
+
+    const { name, age } = req.body;
+
+    if (!name || age === undefined) {
+
+        return res.status(400).json({
+            message: "Name and Age are required"
+        });
+
+    }
+
+    next();
+
+};
+
+module.exports = validateStudent;
