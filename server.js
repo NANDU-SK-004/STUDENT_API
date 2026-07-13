@@ -1,14 +1,21 @@
 const express = require("express");
+const dotenv = require("dotenv");
+
+dotenv.config();
+
+const connectDB = require("./config/db");
+const studentRoutes = require("./routes/studentRoutes");
 
 const app = express();
 
-const studentRoutes = require("./routes/studentRoutes");
+connectDB();
 
 app.use(express.json());
 
-// Register all student routes
-app.use(studentRoutes);
+app.use("/api", studentRoutes);
 
-app.listen(3000, () => {
-    console.log("Server running on http://localhost:3000");
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+    console.log(`🚀 Server running on http://localhost:${PORT}`);
 });

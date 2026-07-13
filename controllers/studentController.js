@@ -1,76 +1,107 @@
-// Temporary Database
-let students = [];
+const Student = require("../models/Student");
 
 // CREATE
-const addStudent = (req, res) => {
+const addStudent = async (req, res) => {
+    try {
+        const student = await Student.create(req.body);
 
-    students.push(req.body);
-
-    res.json({
-        message: "Student Added",
-        students
-    });
-
+        res.status(201).json({
+            message: "Student Added Successfully",
+            student
+        });
+    } catch (error) {
+        res.status(500).json({
+            message: error.message
+        });
+    }
 };
 
-// READ
-const getStudents = (req, res) => {
+// READ ALL
+const getStudents = async (req, res) => {
+    try {
+        const students = await Student.find();
 
-    res.json(students);
+        res.json(students);
+    } catch (error) {
+        res.status(500).json({
+            message: error.message
+        });
+    }
+};
 
+// READ ONE
+const getStudentById = async (req, res) => {
+    try {
+        const student = await Student.findById(req.params.id);
+
+        if (!student) {
+            return res.status(404).json({
+                message: "Student not found"
+            });
+        }
+
+        res.json(student);
+
+    } catch (error) {
+        res.status(500).json({
+            message: error.message
+        });
+    }
 };
 
 // UPDATE
-const updateStudent = (req, res) => {
+const updateStudent = async (req, res) => {
+    try {
+        const student = await Student.findByIdAndUpdate(
+            req.params.id,
+            req.body,
+            {
+                new: true,
+                runValidators: true
+            }
+        );
 
-    const index = Number(req.params.id);
+        if (!student) {
+            return res.status(404).json({
+                message: "Student not found"
+            });
+        }
 
-    if (index >= 0 && index < students.length) {
+        res.json(student);
 
-        students[index] = req.body;
-
-        res.json({
-            message: "Student Updated",
-            students
+    } catch (error) {
+        res.status(500).json({
+            message: error.message
         });
-
-    } else {
-
-        res.status(404).json({
-            message: "Student not found"
-        });
-
     }
-
 };
 
 // DELETE
-const deleteStudent = (req, res) => {
+const deleteStudent = async (req, res) => {
+    try {
+        const student = await Student.findByIdAndDelete(req.params.id);
 
-    const index = Number(req.params.id);
-
-    if (index >= 0 && index < students.length) {
-
-        students.splice(index, 1);
+        if (!student) {
+            return res.status(404).json({
+                message: "Student not found"
+            });
+        }
 
         res.json({
-            message: "Student Deleted",
-            students
+            message: "Student Deleted Successfully"
         });
 
-    } else {
-
-        res.status(404).json({
-            message: "Student not found"
+    } catch (error) {
+        res.status(500).json({
+            message: error.message
         });
-
     }
-
 };
 
 module.exports = {
     addStudent,
     getStudents,
+    getStudentById,
     updateStudent,
     deleteStudent
 };
